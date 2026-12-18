@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seller Registration</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f0eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .register-box {
+            background: white;
+            padding: 35px;
+            width: 350px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a3825;
+        }
+
+        p {
+            color: #777;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #5a3825;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h1>Akshaya Fashion Store</h1>
+
+    <p>Seller Registration</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Register as Seller</button>
+    </form>
+
+</div>
+
+</body>
+</html>

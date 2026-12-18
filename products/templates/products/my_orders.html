@@ -1,0 +1,528 @@
+
+{% extends 'accounts/customer_base.html' %}
+
+{% block title %}My Orders - Akshaya Fashion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+.container {
+    width: 92%;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.heading {
+    background: linear-gradient(120deg, #e8d5f5, #ffe4c7);
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.heading h1 {
+    color: #322044;
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: #55465e;
+}
+
+.section-title {
+    margin-bottom: 20px;
+    font-size: 23px;
+}
+
+.order-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+}
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+}
+
+.order-header h2 {
+    color: #25364f;
+    font-size: 21px;
+}
+
+.order-date {
+    color: #777;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.status {
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #9a6700;
+}
+
+.confirmed {
+    background: #d9f3e3;
+    color: #16833b;
+}
+
+.shipped {
+    background: #dceafe;
+    color: #2457a6;
+}
+
+.delivered {
+    background: #d9f3e3;
+    color: #16833b;
+}
+
+.cancelled {
+    background: #ffe0e0;
+    color: #c0392b;
+}
+
+.tracking-title {
+    margin: 25px 0 15px;
+    font-size: 17px;
+}
+
+.tracking {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 30px 5px;
+}
+
+.tracking:before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 10%;
+    width: 80%;
+    height: 4px;
+    background: #ddd;
+    z-index: 0;
+}
+
+.step {
+    text-align: center;
+    width: 25%;
+    position: relative;
+    z-index: 1;
+}
+
+.circle {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 50%;
+    background: #ddd;
+    color: white;
+    margin: auto;
+    font-weight: bold;
+}
+
+.step.completed .circle {
+    background: #28a745;
+}
+
+.step p {
+    font-size: 12px;
+    margin-top: 10px;
+    color: #555;
+}
+
+.products-title {
+    margin: 25px 0 15px;
+    font-size: 18px;
+}
+
+.order-product {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.product-image, .no-image {
+    width: 100px;
+    height: 110px;
+    object-fit: contain;
+    background: #f8f8f8;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.no-image {
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+}
+
+.product-details h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+    color: #25364f;
+}
+
+.product-details p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.product-price {
+    color: #b12704 !important;
+    font-weight: bold;
+}
+
+.order-total {
+    text-align: right;
+    font-size: 21px;
+    font-weight: bold;
+    color: #b12704;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.cancel-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.cancel-btn:hover {
+    background: #c0392b;
+}
+
+.cancel-message {
+    color: #c0392b;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.empty {
+    background: white;
+    padding: 60px 20px;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.empty h2 {
+    color: #8e44ad;
+    margin-bottom: 15px;
+}
+
+.empty p {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.continue-btn {
+    display: inline-block;
+    background: #8e44ad;
+    color: white;
+    text-decoration: none;
+    padding: 13px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.continue-btn:hover {
+    background: #732d91;
+}
+
+.back {
+    text-align: center;
+    margin: 30px 0;
+}
+
+.delivery-address {
+    background: #faf7fc;
+    border: 1px solid #e5d8ed;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 22px;
+}
+
+.delivery-address h3 {
+    color: #5a3825;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.delivery-address p {
+    color: #555;
+    font-size: 14px;
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.delivery-address strong {
+    color: #333;
+}
+
+
+@media(max-width: 600px) {
+    .heading h1 {
+        font-size: 23px;
+    }
+
+    .order-card {
+        padding: 16px;
+    }
+
+    .order-header {
+        align-items: flex-start;
+    }
+
+    .product-image, .no-image {
+        width: 80px;
+        height: 95px;
+    }
+
+    .step p {
+        font-size: 10px;
+    }
+
+    .circle {
+        width: 27px;
+        height: 27px;
+        line-height: 27px;
+    }
+
+    .tracking:before {
+        top: 13px;
+    }
+
+    .order-total {
+        font-size: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="container">
+
+    <section class="heading">
+        <h1>📦 My Orders</h1>
+        <p>
+            Track your purchases and manage your orders
+            at Akshaya Fashion Store.
+        </p>
+    </section>
+
+    <h2 class="section-title">Your Order History</h2>
+
+    {% for order in orders %}
+
+    <div class="order-card">
+
+        <div class="order-header">
+            <div>
+                <h2>Order #{{ order.id }}</h2>
+
+                <p class="order-date">
+                    Ordered on: {{ order.created_at|date:"d M Y, h:i A" }}
+                </p>
+            </div>
+
+            <span class="status {{ order.status|lower }}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        <!-- Delivery Address -->
+
+        {% if order.delivery_full_name %}
+
+        <div class="delivery-address">
+
+            <h3>📍 Delivery Address</h3>
+
+            <p>
+                <strong>Name:</strong>
+                {{ order.delivery_full_name }}
+            </p>
+
+            <p>
+                <strong>Mobile:</strong>
+                {{ order.delivery_mobile_number }}
+            </p>
+
+            <p>
+                <strong>Address:</strong>
+                {{ order.delivery_house_number }},
+                {{ order.delivery_street }}
+            </p>
+
+            {% if order.delivery_landmark %}
+            <p>
+                <strong>Landmark:</strong>
+                {{ order.delivery_landmark }}
+            </p>
+            {% endif %}
+
+            <p>
+                <strong>City:</strong>
+                {{ order.delivery_city }}
+            </p>
+
+            <p>
+                <strong>State:</strong>
+                {{ order.delivery_state }}
+            </p>
+
+            <p>
+                <strong>PIN Code:</strong>
+                {{ order.delivery_pincode }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="delivery-address">
+            <h3>📍 Delivery Address</h3>
+            <p>Address details are unavailable for this order.</p>
+        </div>
+
+        {% endif %}
+
+        {% if order.status == 'CANCELLED' %}
+
+            <p class="cancel-message">
+                ✖ This order has been cancelled.
+            </p>
+
+        {% else %}
+
+            <h3 class="tracking-title">Order Tracking</h3>
+
+            <div class="tracking">
+
+                <div class="step completed">
+                    <div class="circle">✓</div>
+                    <p>Placed</p>
+                </div>
+
+                <div class="step {% if order.status == 'CONFIRMED' or order.status == 'SHIPPED' or order.status == 'DELIVERED' %}completed{% endif %}">
+                    <div class="circle">✓</div>
+                    <p>Confirmed</p>
+                </div>
+
+                <div class="step {% if order.status == 'SHIPPED' or order.status == 'DELIVERED' %}completed{% endif %}">
+                    <div class="circle">✓</div>
+                    <p>Shipped</p>
+                </div>
+
+                <div class="step {% if order.status == 'DELIVERED' %}completed{% endif %}">
+                    <div class="circle">✓</div>
+                    <p>Delivered</p>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <h3 class="products-title">Products Ordered</h3>
+
+        {% for item in order.items.all %}
+
+        <div class="order-product">
+
+            {% if item.product.image %}
+                <img src="{{ item.product.image.url }}"
+                     class="product-image"
+                     alt="{{ item.product.name }}">
+            {% else %}
+                <div class="no-image">No Image</div>
+            {% endif %}
+
+            <div class="product-details">
+                <h3>{{ item.product.name }}</h3>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p class="product-price">
+                    Price: ₹{{ item.price }}
+                </p>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="order-total">
+            Total Amount: ₹{{ order.total_amount }}
+        </div>
+
+        {% if order.status == 'PENDING' or order.status == 'CONFIRMED' %}
+
+            <form method="POST"
+                  action="{% url 'cancel_order' order.id %}"
+                  onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="cancel-btn">
+                    ✖ Cancel Order
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="empty">
+        <h2>📦 No Orders Yet!</h2>
+
+        <p>
+            You haven't placed any orders.
+            Start exploring our latest fashion collection!
+        </p>
+
+        <a href="{% url 'customer_products' %}"
+           class="continue-btn">
+            Explore Products
+        </a>
+    </div>
+
+    {% endfor %}
+
+    <div class="back">
+        <a href="{% url 'customer_dashboard' %}"
+           class="continue-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</main>
+
+{% endblock %}

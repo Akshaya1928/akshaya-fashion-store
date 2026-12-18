@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Akshaya Fashion Store{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #faf7f4;
+            color: #333;
+        }
+
+        header {
+            background: #5a3825;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            color: #eadbd0;
+            margin-top: 5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #f2c9a9;
+        }
+
+        .page-content {
+            min-height: 70vh;
+        }
+
+        footer {
+            background: #5a3825;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 30px;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>🛍️ Akshaya Fashion Store</h1>
+        <p>Your Style, Your Choice</p>
+    </div>
+
+    <nav>
+        <a href="{% url 'customer_dashboard' %}">Home</a>
+        <a href="{% url 'customer_products' %}">Products</a>
+        <a href="{% url 'my_wishlist' %}">❤️ Wishlist</a>
+        <a href="{% url 'my_cart' %}">🛒 Cart</a>
+        <a href="{% url 'my_orders' %}">📦 My Orders</a>
+    </nav>
+</header>
+
+<main class="page-content">
+    {% block content %}
+    {% endblock %}
+</main>
+
+<footer>
+    <p>© 2026 Akshaya Fashion Store. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

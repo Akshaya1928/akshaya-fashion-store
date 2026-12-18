@@ -1,0 +1,333 @@
+
+{% extends 'accounts/customer_base.html' %}
+
+{% block title %}My Wishlist | Akshaya Fashion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        width: 92%;
+        margin: 30px auto;
+    }
+
+    .heading {
+        background: #eadbd0;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+    }
+
+    .heading h1 {
+        color: #5a3825;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .heading p {
+        color: #604b3e;
+    }
+
+    .section-title {
+        color: #5a3825;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 22px;
+    }
+
+    .card {
+        background: white;
+        padding: 16px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: 0.25s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    }
+
+    .card img {
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        background: #f8f8f8;
+        border-radius: 7px;
+        margin-bottom: 15px;
+    }
+
+    .no-image {
+        height: 220px;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #777;
+        margin-bottom: 15px;
+        border-radius: 7px;
+    }
+
+    .product-name {
+        font-size: 18px;
+        color: #5a3825;
+        margin-bottom: 10px;
+    }
+
+    .description {
+        color: #666;
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 12px;
+    }
+
+    .price {
+        color: #8b4d27;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 12px;
+    }
+
+    .stock {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .in-stock {
+        color: #16833b;
+    }
+
+    .low-stock {
+        color: #d97706;
+    }
+
+    .out-stock {
+        color: #dc2626;
+    }
+
+    .actions {
+        margin-top: auto;
+    }
+
+    .actions form {
+        margin-top: 10px;
+    }
+
+    .actions button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .cart-btn {
+        background: #5a3825;
+        color: white;
+    }
+
+    .cart-btn:hover {
+        background: #8b5e43;
+    }
+
+    .remove-btn {
+        background: #f5e5e5;
+        color: #c0392b;
+    }
+
+    .remove-btn:hover {
+        background: #f1d1d1;
+    }
+
+    .disabled-btn {
+        background: #ddd;
+        color: #777;
+        cursor: not-allowed !important;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+    }
+
+    .empty {
+        background: white;
+        padding: 65px 20px;
+        text-align: center;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #ddd;
+    }
+
+    .empty h2 {
+        color: #5a3825;
+        margin-bottom: 12px;
+    }
+
+    .empty p {
+        color: #777;
+        margin-bottom: 25px;
+    }
+
+    .continue-btn {
+        display: inline-block;
+        background: #5a3825;
+        color: white;
+        padding: 13px 25px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .continue-btn:hover {
+        background: #8b5e43;
+    }
+
+    @media(max-width: 600px) {
+        .heading h1 {
+            font-size: 23px;
+        }
+
+        .products {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            padding: 10px;
+        }
+
+        .card img,
+        .no-image {
+            height: 155px;
+        }
+
+        .product-name {
+            font-size: 15px;
+        }
+
+        .price {
+            font-size: 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="container">
+
+    <section class="heading">
+        <h1>❤️ My Wishlist</h1>
+        <p>Your favourite fashion collections, all in one place!</p>
+    </section>
+
+    <h2 class="section-title">Your Saved Products</h2>
+
+    {% if wishlist_items %}
+
+    <div class="products">
+
+        {% for item in wishlist_items %}
+
+        <div class="card">
+
+            {% if item.product.image %}
+                <img
+                    src="{{ item.product.image.url }}"
+                    alt="{{ item.product.name }}"
+                >
+            {% else %}
+                <div class="no-image">
+                    No Image Available
+                </div>
+            {% endif %}
+
+            <h3 class="product-name">
+                {{ item.product.name }}
+            </h3>
+
+            <p class="description">
+                {{ item.product.description|truncatewords:15 }}
+            </p>
+
+            <p class="price">
+                ₹{{ item.product.price }}
+            </p>
+
+            {% if item.product.stock == 0 %}
+                <p class="stock out-stock">● Out of Stock</p>
+            {% elif item.product.stock <= 5 %}
+                <p class="stock low-stock">
+                    ● Only {{ item.product.stock }} left!
+                </p>
+            {% else %}
+                <p class="stock in-stock">
+                    ● In Stock ({{ item.product.stock }})
+                </p>
+            {% endif %}
+
+            <div class="actions">
+
+                {% if item.product.stock > 0 %}
+                    <form method="POST"
+                          action="{% url 'add_to_cart' item.product.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="cart-btn">
+                            🛒 Add to Cart
+                        </button>
+                    </form>
+                {% else %}
+                    <button class="disabled-btn" disabled>
+                        Out of Stock
+                    </button>
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'remove_from_wishlist' item.product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="remove-btn">
+                        🗑️ Remove from Wishlist
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h2>❤️ Your Wishlist is Empty!</h2>
+        <p>
+            You haven't saved any favourite products yet.
+            Explore our collection and find something you love.
+        </p>
+
+        <a href="{% url 'customer_products' %}" class="continue-btn">
+            Explore Products
+        </a>
+    </div>
+
+    {% endif %}
+
+    <br><br>
+
+    <a href="{% url 'customer_products' %}" class="continue-btn">
+        ← Continue Shopping
+    </a>
+
+</main>
+
+{% endblock %}

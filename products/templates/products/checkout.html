@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout - Akshaya Fashion Store</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f0eb;
+            margin: 0;
+            padding: 25px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a3825;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 25px auto;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #5a3825;
+            margin-top: 0;
+        }
+
+        .checkout-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+
+        .address-card {
+            border: 1px solid #ddd;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .address-card:has(input:checked) {
+            border: 2px solid #5a3825;
+            background: #faf5f0;
+        }
+
+        .address-card input {
+            margin-right: 10px;
+        }
+
+        .default-badge {
+            background: #5a3825;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .add-address {
+            display: inline-block;
+            margin-top: 12px;
+            color: #5a3825;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 23px;
+            font-weight: bold;
+            color: #5a3825;
+            margin-top: 20px;
+        }
+
+        .place-order {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #5a3825;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .place-order:hover {
+            background: #795238;
+        }
+
+        .messages {
+            padding: 12px;
+            background: #fff3cd;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Akshaya Fashion Store 🛍️</h1>
+
+    <div class="container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="messages">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Delivery Address Section -->
+
+            <div class="section">
+
+                <h2>📍 Select Delivery Address</h2>
+
+                {% for address in addresses %}
+
+                <label class="address-card" style="display:block;">
+
+                    <input
+                        type="radio"
+                        name="address"
+                        value="{{ address.id }}"
+                        {% if address.is_default %}
+                            checked
+                        {% elif forloop.first %}
+                            checked
+                        {% endif %}
+                        required
+                    >
+
+                    <strong>{{ address.full_name }}</strong>
+
+                    {% if address.is_default %}
+                        <span class="default-badge">
+                            DEFAULT
+                        </span>
+                    {% endif %}
+
+                    <p>
+                        {{ address.mobile_number }}
+                    </p>
+
+                    <p>
+                        {{ address.house_number }},
+                        {{ address.street }}
+                    </p>
+
+                    {% if address.landmark %}
+                        <p>{{ address.landmark }}</p>
+                    {% endif %}
+
+                    <p>
+                        {{ address.city }},
+                        {{ address.state }} -
+                        {{ address.pincode }}
+                    </p>
+
+                </label>
+
+                {% endfor %}
+
+                <a href="{% url 'add_address' %}" class="add-address">
+                    + Add New Delivery Address
+                </a>
+
+            </div>
+
+
+            <!-- Order Summary -->
+
+            <div class="section">
+
+                <h2>🛒 Order Summary</h2>
+
+                {% for item in cart_items %}
+
+                <div class="checkout-item">
+
+                    <h3>{{ item.product.name }}</h3>
+
+                    <p>Price: ₹{{ item.product.price }}</p>
+
+                    <p>Quantity: {{ item.quantity }}</p>
+
+                    <p>
+                        Subtotal:
+                        ₹{% widthratio item.product.price 1 item.quantity %}
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+                <div class="total">
+                    Total Amount: ₹{{ total|floatformat:2 }}
+                </div>
+
+            </div>
+
+
+            <button type="submit" class="place-order">
+                Place Order
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

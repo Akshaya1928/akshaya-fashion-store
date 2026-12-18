@@ -1,0 +1,488 @@
+
+{% extends 'accounts/customer_base.html' %}
+
+{% block title %}All Products | Akshaya Fashion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+
+.products-page {
+    width: 92%;
+    margin: 25px auto;
+}
+
+/* Banner */
+.banner {
+    padding: 35px;
+    border-radius: 10px;
+    background: #eadbd0;
+    margin-bottom: 30px;
+}
+
+.banner h1 {
+    font-size: 30px;
+    color: #5a3825;
+    margin-bottom: 10px;
+}
+
+.banner p {
+    color: #604b3e;
+}
+
+/* Heading and filters */
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #5a3825;
+    font-size: 25px;
+}
+
+.filter-area {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.filter-area select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: white;
+}
+
+/* Product Grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: 0.25s;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+.product-image {
+    width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background: #f8f8f8;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.no-image {
+    height: 220px;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    color: #777;
+}
+
+.product-name {
+    font-size: 17px;
+    margin-bottom: 9px;
+    color: #5a3825;
+}
+
+.description {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.category {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.price {
+    font-size: 22px;
+    color: #8b4d27;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+/* Stock */
+.stock {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 14px;
+}
+
+.in-stock {
+    color: #16833b;
+}
+
+.low-stock {
+    color: #d97706;
+}
+
+.out-stock {
+    color: #dc2626;
+}
+
+/* Buttons */
+.product-actions {
+    margin-top: auto;
+}
+
+.product-actions form {
+    margin-top: 9px;
+}
+
+.product-actions button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.cart-btn {
+    background: #5a3825;
+    color: white;
+}
+
+.cart-btn:hover {
+    background: #8b5e43;
+}
+
+.wishlist-btn {
+    background: #f1e4f5;
+    color: #8e44ad;
+}
+
+.wishlist-btn:hover {
+    background: #e4c9ed;
+}
+
+.disabled-btn {
+    background: #ddd;
+    color: #777;
+    cursor: not-allowed !important;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 10px;
+    grid-column: 1 / -1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media(max-width: 600px) {
+
+    .banner h1 {
+        font-size: 23px;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .product-image,
+    .no-image {
+        height: 155px;
+    }
+
+    .product-card {
+        padding: 10px;
+    }
+
+    .product-name {
+        font-size: 15px;
+    }
+
+    .price {
+        font-size: 18px;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="products-page">
+
+    <!-- Banner -->
+    <section class="banner">
+
+        <h1>Discover Your Style ✨</h1>
+
+        <p>
+            Explore the latest fashion collections
+            at Akshaya Fashion Store.
+        </p>
+
+    </section>
+
+
+    <!-- Products -->
+    <div class="section-heading">
+
+        <h2>Explore Our Products</h2>
+
+        <div class="filter-area">
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search-box"
+                placeholder="Search products..."
+            >
+
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <div class="product-grid" id="productGrid">
+
+        {% for product in products %}
+
+        <div class="product-card"
+             data-name="{{ product.name|lower }}"
+             data-category="{{ product.category|lower }}">
+
+            {% if product.image %}
+
+                <img
+                    src="{{ product.image.url }}"
+                    class="product-image"
+                    alt="{{ product.name }}"
+                >
+
+            {% else %}
+
+                <div class="no-image">
+                    No Image Available
+                </div>
+
+            {% endif %}
+
+
+            <h3 class="product-name">
+                {{ product.name }}
+            </h3>
+
+
+            <p class="description">
+                {{ product.description|truncatewords:15 }}
+            </p>
+
+
+            <p class="category">
+                Category: {{ product.category }}
+            </p>
+
+
+            <p class="price">
+                ₹{{ product.price }}
+            </p>
+
+
+            {% if product.stock == 0 %}
+
+                <p class="stock out-stock">
+                    ● Out of Stock
+                </p>
+
+            {% elif product.stock <= 5 %}
+
+                <p class="stock low-stock">
+                    ● Only {{ product.stock }} left!
+                </p>
+
+            {% else %}
+
+                <p class="stock in-stock">
+                    ● In Stock ({{ product.stock }})
+                </p>
+
+            {% endif %}
+
+
+            <div class="product-actions">
+
+                {% if product.stock > 0 %}
+
+                    <form method="POST"
+                          action="{% url 'add_to_cart' product.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="cart-btn">
+                            🛒 Add to Cart
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button class="disabled-btn" disabled>
+                        Out of Stock
+                    </button>
+
+                {% endif %}
+
+
+                <form method="POST"
+                      action="{% url 'add_to_wishlist' product.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="wishlist-btn">
+                        ❤️ Add to Wishlist
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>No products available.</h3>
+                <p>Please check again later.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <p id="noResults" class="empty hidden">
+        No matching products found.
+    </p>
+
+</main>
+
+
+<script>
+
+// Automatically populate category filter
+
+const cards = document.querySelectorAll('.product-card');
+
+const categoryFilter =
+    document.getElementById('categoryFilter');
+
+const categories = [...new Set(
+    [...cards].map(card => card.dataset.category)
+)].filter(category => category).sort();
+
+
+categories.forEach(category => {
+
+    const option = document.createElement('option');
+
+    option.value = category;
+
+    option.textContent =
+        category.charAt(0).toUpperCase() + category.slice(1);
+
+    categoryFilter.appendChild(option);
+
+});
+
+
+// Search and category filtering
+
+function filterProducts() {
+
+    const search = document
+        .getElementById('searchInput')
+        .value.toLowerCase();
+
+    const category = categoryFilter.value;
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        const name = card.dataset.name;
+
+        const productCategory = card.dataset.category;
+
+        const matchesSearch = name.includes(search);
+
+        const matchesCategory =
+            category === '' || productCategory === category;
+
+        if (matchesSearch && matchesCategory) {
+
+            card.classList.remove('hidden');
+
+            visibleCount++;
+
+        } else {
+
+            card.classList.add('hidden');
+
+        }
+
+    });
+
+    document.getElementById('noResults')
+        .classList.toggle('hidden', visibleCount !== 0);
+
+}
+
+
+// Search while typing
+
+document.getElementById('searchInput')
+    .addEventListener('input', filterProducts);
+
+
+// Category filter
+
+categoryFilter.addEventListener('change', filterProducts);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Akshaya Fashion Store - Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f0eb;
+        }
+
+        header {
+            background: #3b263f;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 430px;
+            margin: 55px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ddd;
+        }
+
+        h2 {
+            text-align: center;
+            color: #3b263f;
+        }
+
+        .role-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 15px 0 25px;
+        }
+
+        .role-options label {
+            flex: 1;
+            padding: 13px 5px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .role-options input {
+            accent-color: #5a3825;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        input[type=text],
+        input[type=password] {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #5a3825;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3b263f;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 15px;
+        }
+
+        .register {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Akshaya Fashion Store</h1>
+    <p>Your Fashion, Your Style</p>
+</header>
+
+<div class="container">
+
+    <h2>Welcome Back!</h2>
+    <p style="text-align:center;">
+        Select your account type to continue.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div>
+            <strong>LOGIN AS</strong>
+
+            <div class="role-options">
+                {% for radio in form.role %}
+                    <label>
+                        {{ radio.tag }}
+                        {{ radio.choice_label }}
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="field">
+            <label>Username</label>
+            {{ form.username }}
+        </div>
+
+        <div class="field">
+            <label>Password</label>
+            {{ form.password }}
+        </div>
+
+        <button type="submit">Sign In</button>
+        <p style="text-align: right; margin-top: 15px;">
+    <a href="{% url 'password_reset' %}">
+        Forgot Password?
+    </a>
+</p>
+
+    </form>
+
+    <div class="register">
+        Don't have an account?
+        <a href="{% url 'register' %}">Sign Up</a>
+    </div>
+
+</div>
+
+</body>
+</html>

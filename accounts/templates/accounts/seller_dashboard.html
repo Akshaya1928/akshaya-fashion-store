@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - Akshaya Fashion Store</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f0eb;
+            color: #333;
+        }
+
+        header {
+            background: #5a3825;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #e8c9ad;
+        }
+
+        .container {
+            padding: 35px;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            color: #5a3825;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #777;
+        }
+
+        .section-title {
+            color: #5a3825;
+            margin: 30px 0 18px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            border-left: 5px solid #8b5e3c;
+        }
+
+        .stat-card p {
+            color: #777;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            color: #5a3825;
+            font-size: 30px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            transition: 0.3s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 7px 18px rgba(0,0,0,0.12);
+        }
+
+        .action-card h3 {
+            color: #5a3825;
+            margin-bottom: 12px;
+        }
+
+        .action-card p {
+            color: #777;
+            line-height: 1.5;
+        }
+
+        .visual-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .visual-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .visual-card h3 {
+            color: #5a3825;
+            margin-bottom: 20px;
+        }
+
+        .bar {
+            background: #eee5dd;
+            height: 14px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 10px 0 18px;
+        }
+
+        .bar-fill {
+            background: #8b5e3c;
+            height: 100%;
+            border-radius: 20px;
+        }
+
+        .quick-button {
+            display: inline-block;
+            background: #5a3825;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        .quick-button:hover {
+            background: #754b32;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            nav {
+                gap: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>👗 Akshaya Fashion Store</h1>
+
+    <nav>
+        <a href="{% url 'seller_dashboard' %}">Dashboard</a>
+        <a href="{% url 'seller_my_products' %}">My Products</a>
+        <a href="{% url 'seller_add_product' %}">Add Product</a>
+        <a href="{% url 'seller_orders' %}">Orders</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, {{ request.user.first_name|default:request.user.username }}! 👋</h2>
+        <p>Manage your products, monitor your inventory and grow your fashion business.</p>
+    </div>
+
+    <h2 class="section-title">📊 Store Overview</h2>
+
+    <div class="stats">
+
+        <a href="{% url 'seller_my_products' %}" class="stat-card">
+    <h3>Total Products</h3>
+    <h2>{{ total_products }}</h2>
+</a>
+
+        <div class="stat-card">
+            <p>📦 Available Stock</p>
+            <h2>{{ available_stock}}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>⚠️ Out of Stock</p>
+            <h2>{{ out_of_stock}}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>🛍️ Total Orders</p>
+            <h2>{{ total_orders}}</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">⚡ Quick Actions</h2>
+
+    <div class="dashboard-grid">
+
+        <a href="{% url 'seller_my_products' %}" class="action-card">
+            <h3>👗 My Products</h3>
+            <p>View and manage all the products you have uploaded.</p>
+        </a>
+
+        <a href="{% url 'seller_add_product' %}" class="action-card">
+            <h3>➕ Add New Product</h3>
+            <p>Upload new clothing products to your store.</p>
+        </a>
+
+        <a href="{% url 'seller_orders' %}" class="action-card">
+            <h3>🛍️ Manage Orders</h3>
+            <p>View customer orders and manage your sales.</p>
+        </a>
+        <a href="{% url 'seller_orders' %}" class="action-card">
+            <h3>📦 View Orders</h3>
+            <p>Check the status of your customer orders.</p>
+        </a>
+
+    </div>
+
+    <h2 class="section-title">📈 Inventory Overview</h2>
+
+    <div class="visual-section">
+
+        <div class="visual-card">
+            <h3>Stock Availability</h3>
+
+            <p>Available Stock: {{ available_stock|default:0 }}</p>
+            <div class="bar">
+                <div class="bar-fill"
+                     style="width: {{ stock_percentage|default:0 }}%;">
+                </div>
+            </div>
+
+            <p>Out of Stock Products: {{ out_of_stock|default:0 }}</p>
+        </div>
+
+        <div class="visual-card">
+            <h3>Store Performance</h3>
+
+            <p>Total Products: {{ total_products|default:0 }}</p>
+            <p style="margin-top:15px;">Total Orders: {{ total_orders|default:0 }}</p>
+
+            <a href="{% url 'seller_my_products' %}" class="quick-button">
+                View My Products
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Akshaya Fashion Store | Seller Dashboard
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+
+{% extends 'accounts/customer_base.html' %}
+
+{% block title %}Customer Dashboard | Akshaya Fashion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome {
+        padding: 40px 6%;
+        background: #eadbd0;
+    }
+
+    .welcome h2 {
+        color: #5a3825;
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .welcome p {
+        color: #604b3e;
+        font-size: 16px;
+    }
+
+    .container {
+        padding: 40px 6%;
+    }
+
+    .section-heading {
+        margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+        color: #5a3825;
+        font-size: 27px;
+        margin-bottom: 8px;
+    }
+
+    .section-heading p {
+        color: #777;
+    }
+
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        transition: 0.3s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .product-card img {
+        width: 100%;
+        height: 260px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .no-image {
+        height: 260px;
+        background: #eee5de;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #80634f;
+    }
+
+    .product-info {
+        padding: 18px;
+    }
+
+    .product-info h3 {
+        color: #5a3825;
+        margin-bottom: 10px;
+    }
+
+    .description {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 12px;
+    }
+
+    .price {
+        color: #8b4d27;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .empty-message {
+        text-align: center;
+        background: white;
+        padding: 45px 20px;
+        border-radius: 12px;
+        color: #777;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <h2>
+        Welcome,
+        {% if request.user.first_name %}
+            {{ request.user.first_name }}
+        {% else %}
+            {{ request.user.username }}
+        {% endif %}!
+    </h2>
+
+    <p>
+        Explore the latest fashion collections
+        and find your perfect style.
+    </p>
+</section>
+
+<div class="container">
+
+    <div class="section-heading">
+        <h2>✨ Featured Collections</h2>
+        <p>Discover the latest products in our store.</p>
+    </div>
+
+    {% if products %}
+        <div class="products">
+
+            {% for product in products %}
+                <div class="product-card">
+
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <div class="no-image">
+                            Image Not Available
+                        </div>
+                    {% endif %}
+
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+
+                        <p class="description">
+                            {{ product.description|truncatewords:15 }}
+                        </p>
+
+                        <p class="price">
+                            ₹{{ product.price }}
+                        </p>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+    {% else %}
+        <div class="empty-message">
+            <h3>No Products Available Yet!</h3>
+            <p>Please check back soon for new collections.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
