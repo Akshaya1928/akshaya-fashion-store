@@ -125,6 +125,7 @@ def update_order_status(request, order_id):
 
         allowed_statuses = [
             'CONFIRMED',
+            'PROCESSING',
             'SHIPPED',
             'DELIVERED',
             'CANCELLED'
