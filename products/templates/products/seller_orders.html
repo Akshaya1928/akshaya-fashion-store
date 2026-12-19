@@ -378,23 +378,39 @@
 
         <div class="order-content">
 
-            <div class="customer-info">
+            
+        <div class="customer-info">
 
-                <div class="info-box">
-                    <span>CUSTOMER</span>
-                    <strong>{{ order.customer.username }}</strong>
-                </div>
-
-                <div class="info-box">
-                    <span>ORDER STATUS</span>
-                    <strong>
-                        <span class="status-label">
-                            {{ order.get_status_display }}
-                        </span>
-                    </strong>
-                </div>
-
+            <div class="info-box">
+                <span>CUSTOMER</span>
+                <strong>{{ order.customer.username }}</strong>
             </div>
+
+            <div class="info-box">
+                <span>ORDER STATUS</span>
+                <strong>
+                    <span class="status-label">
+                        {{ order.get_status_display }}
+                    </span>
+                </strong>
+            </div>
+
+            <div class="info-box">
+                <span>PAYMENT METHOD</span>
+                <strong>Cash on Delivery</strong>
+            </div>
+
+            <div class="info-box">
+                <span>PAYMENT STATUS</span>
+                <strong>
+                    <span class="status-label">
+                        {{ order.payment_status }}
+                    </span>
+                </strong>
+            </div>
+
+    </div>
+
 
             <h3 class="products-heading">🛍️ Products in This Order</h3>
 

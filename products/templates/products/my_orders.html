@@ -322,6 +322,31 @@
         font-size: 18px;
     }
 }
+
+.payment-details {
+    background: #fffaf2;
+    border: 1px solid #ead8bd;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.payment-details h3 {
+    color: #5a3825;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.payment-details p {
+    color: #555;
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.payment-details strong {
+    color: #333;
+}
+
 </style>
 {% endblock %}
 
@@ -479,6 +504,23 @@
         <div class="order-total">
             Total Amount: ₹{{ order.total_amount }}
         </div>
+
+        <div class="payment-details">
+
+            <h3>💳 Payment Details</h3>
+
+            <p>
+                <strong>Payment Method:</strong>
+                Cash on Delivery
+            </p>
+
+            <p>
+                <strong>Payment Status:</strong>
+                {{ order.payment_status }}
+            </p>
+
+        </div>
+
 
         {% if order.status == 'PENDING' or order.status == 'CONFIRMED' %}
 

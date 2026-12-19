@@ -76,6 +76,7 @@ class Cart(models.Model):
         return f"{self.customer.username} - {self.product.name}"
 
 
+
 class Order(models.Model):
 
     class Status(models.TextChoices):
@@ -85,6 +86,7 @@ class Order(models.Model):
         SHIPPED = 'SHIPPED', 'Shipped'
         DELIVERED = 'DELIVERED', 'Delivered'
         CANCELLED = 'CANCELLED', 'Cancelled'
+
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE
@@ -93,6 +95,17 @@ class Order(models.Model):
     total_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2
+    )
+
+    # Payment Details
+    payment_method = models.CharField(
+        max_length=20,
+        default='COD'
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        default='PENDING'
     )
 
     # Delivery address snapshot

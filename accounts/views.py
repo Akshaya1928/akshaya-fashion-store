@@ -53,6 +53,8 @@ from django.shortcuts import render, redirect
 
 
 
+
+
 @login_required
 def seller_dashboard(request):
 
@@ -71,6 +73,18 @@ def seller_dashboard(request):
 
     out_of_stock = products.filter(stock=0).count()
 
+    # Calculate in-stock products
+    in_stock_products = products.filter(stock__gt=0).count()
+
+    # Calculate stock availability percentage
+    stock_percentage = (
+        round((in_stock_products / total_products) * 100)
+        if total_products > 0 else 0
+    )
+
+    # Find products with low stock (5 or below)
+    low_stock_products = products.filter(stock__lte=5)
+
     # Count orders containing this seller's products
     total_orders = Order.objects.filter(
         items__product__seller=request.user
@@ -81,6 +95,8 @@ def seller_dashboard(request):
         'available_stock': available_stock,
         'out_of_stock': out_of_stock,
         'total_orders': total_orders,
+        'low_stock_products': low_stock_products,
+        'stock_percentage': stock_percentage,
     }
 
     return render(
@@ -88,6 +104,8 @@ def seller_dashboard(request):
         'accounts/seller_dashboard.html',
         context
     )
+
+
 
 @login_required
 def seller_orders(request):

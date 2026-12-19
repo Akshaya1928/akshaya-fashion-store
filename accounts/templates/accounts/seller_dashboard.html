@@ -197,6 +197,68 @@
                 gap: 14px;
             }
         }
+
+.low-stock-alert {
+    background: #fff3cd;
+    border-left: 6px solid #e0a800;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+}
+
+.low-stock-alert h3 {
+    color: #856404;
+    margin-bottom: 10px;
+}
+
+.low-stock-alert p {
+    color: #856404;
+    margin-bottom: 15px;
+}
+
+.low-stock-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    margin-top: 8px;
+    border-radius: 5px;
+}
+
+.low-stock-item strong {
+    color: #c0392b;
+}
+.low-stock-alert {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+    padding: 15px 20px;
+    margin: 20px auto;
+    border-radius: 8px;
+    max-width: 800px;
+}
+
+.low-stock-alert p {
+    margin: 8px 0;
+    font-weight: 500;
+}
+
+.bar {
+    width: 100%;
+    height: 15px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stock-progress {
+    width: 100%;
+    height: 15px;
+    border: none;
+    display: block;
+    accent-color: #5a3825;
+}
     </style>
 </head>
 
@@ -214,12 +276,38 @@
     </nav>
 </header>
 
+
 <div class="container">
 
     <div class="welcome">
         <h2>Welcome, {{ request.user.first_name|default:request.user.username }}! 👋</h2>
         <p>Manage your products, monitor your inventory and grow your fashion business.</p>
     </div>
+
+    {% if low_stock_products %}
+    <div class="low-stock-alert">
+
+        <h3>⚠️ Low Stock Alert!</h3>
+
+        <p>Some of your products are running low. Please update your inventory.</p>
+
+        {% for product in low_stock_products %}
+            <div class="low-stock-item">
+                <span>{{ product.name }}</span>
+
+                <strong>
+                    {% if product.stock == 0 %}
+                        Out of Stock
+                    {% else %}
+                        Only {{ product.stock }} units left
+                    {% endif %}
+                </strong>
+            </div>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
 
     <h2 class="section-title">📊 Store Overview</h2>
 
@@ -281,10 +369,12 @@
 
             <p>Available Stock: {{ available_stock|default:0 }}</p>
             <div class="bar">
-                <div class="bar-fill"
-                     style="width: {{ stock_percentage|default:0 }}%;">
-                </div>
-            </div>
+    <progress
+        class="stock-progress"
+        value="{{ stock_percentage|default:0 }}"
+        max="100">
+    </progress>
+</div>
 
             <p>Out of Stock Products: {{ out_of_stock|default:0 }}</p>
         </div>

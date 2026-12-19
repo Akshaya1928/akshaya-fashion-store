@@ -108,6 +108,33 @@
             margin-bottom: 15px;
             border-radius: 6px;
         }
+
+.payment-section {
+    background: #fff;
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.payment-section h3 {
+    color: #5a3825;
+    margin-bottom: 15px;
+}
+
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    color: #333;
+}
+
+.payment-section p {
+    color: #666;
+    margin-top: 10px;
+}
+
     </style>
 </head>
 
@@ -223,6 +250,26 @@
             <button type="submit" class="place-order">
                 Place Order
             </button>
+
+<!-- Payment Method Section -->
+<div class="payment-section">
+
+    <h3>Payment Method</h3>
+
+    <label class="payment-option">
+        <input type="radio" name="payment_method"
+               value="COD" checked>
+
+        <span>Cash on Delivery (COD)</span>
+    </label>
+
+    <p>
+        Pay with cash when your order is delivered
+        to your doorstep.
+    </p>
+
+</div>
+
 
         </form>
 

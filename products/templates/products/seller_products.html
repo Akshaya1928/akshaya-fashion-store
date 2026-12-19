@@ -130,6 +130,49 @@
             text-align: center;
             padding-bottom: 20px;
         }
+
+.stock-actions {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.stock-actions form {
+    flex: 1;
+}
+
+.increase-btn,
+.decrease-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.increase-btn {
+    background: #218838;
+}
+
+.increase-btn:hover {
+    background: #176b2b;
+    transform: translateY(-2px);
+}
+
+.decrease-btn {
+    background: #dc3545;
+}
+
+.decrease-btn:hover {
+    background: #b52232;
+    transform: translateY(-2px);
+}
+
     </style>
 </head>
 
@@ -170,6 +213,27 @@
             Available Stock: {{ product.stock }}
         </p>
 
+<div class="stock-actions">
+
+    <form method="POST"
+          action="{% url 'seller_update_stock' product.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="increase">
+        <button type="submit" class="increase-btn">
+            + Increase Stock
+        </button>
+    </form>
+
+    <form method="POST"
+          action="{% url 'seller_update_stock' product.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="decrease">
+        <button type="submit" class="decrease-btn">
+            - Decrease Stock
+        </button>
+    </form>
+
+</div>
         <form method="POST"
               action="{% url 'seller_delete_product' product.id %}"
               onsubmit="return confirm('Are you sure you want to delete this product?');">

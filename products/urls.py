@@ -105,4 +105,11 @@ path(
     views.seller_delete_product,
     name='seller_delete_product'
 ),
+path(
+    'update-stock/<int:product_id>/',
+    views.seller_update_stock,
+    name='seller_update_stock'
+),
+
+path('edit/<int:product_id>/', views.seller_edit_product, name='seller_edit_product'),
 ]

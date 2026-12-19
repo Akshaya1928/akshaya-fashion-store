@@ -2,6 +2,7 @@
 
 # Create your views here.
 
+from django.core.cache import cache
 from django.shortcuts import render, redirect ,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -11,11 +12,13 @@ from .forms import ProductForm
 from .models import Product,Wishlist,Cart,Order,OrderItem
 from django.db import transaction
 from accounts.models import CustomerAddress
+from django.db.models import Q
+import hashlib
 
 @login_required
 def seller_add_product(request):
 
-    # Allow only sellers
+    # Alow only sellers
     if request.user.role != 'SELLER':
         return redirect('login')
 
@@ -32,6 +35,9 @@ def seller_add_product(request):
 
             product.save()
 
+            # Clear cached customer products
+            cache.delete('customer_products')
+
             messages.success(
                 request,
                 'Product added successfully!'
@@ -46,6 +52,39 @@ def seller_add_product(request):
         request,
         'products/add_product.html',
         {'form': form}
+    )
+
+@login_required
+def seller_edit_product(request, product_id):
+
+    if request.user.role != 'SELLER':
+        return redirect('login')
+
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+        seller=request.user
+    )
+
+    if request.method == 'POST':
+
+        form = ProductForm(
+            request.POST,
+            request.FILES,
+            instance=product
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('seller_products')
+
+    else:
+        form = ProductForm(instance=product)
+
+    return render(
+        request,
+        'products/edit_product.html',
+        {'form': form, 'product': product}
     )
 
 @login_required
@@ -66,10 +105,20 @@ def seller_my_products(request):
 
 
 
-
 def customer_products(request):
 
-    products = Product.objects.filter(stock__gt=0)
+    # Check whether products are available in Redis cache
+    products = cache.get('customer_products')
+
+    # If cache is empty, fetch products from database
+    if products is None:
+
+        products = list(
+            Product.objects.filter(stock__gt=0)
+        )
+
+        # Store products in Redis for 5 minutes
+        cache.set('customer_products', products, 300)
 
     return render(
         request,
@@ -205,7 +254,6 @@ def remove_from_cart(request, product_id):
     return redirect('my_cart')
 
 
-
 @login_required
 def checkout(request):
 
@@ -278,11 +326,16 @@ def checkout(request):
                 for item in cart_items
             )
 
-            # Create order with delivery address snapshot
+            # Create order with COD payment details
             order = Order.objects.create(
                 customer=request.user,
                 total_amount=total,
 
+                # Payment details
+                payment_method='COD',
+                payment_status='PENDING',
+
+                # Delivery address snapshot
                 delivery_full_name=selected_address.full_name,
                 delivery_mobile_number=selected_address.mobile_number,
                 delivery_house_number=selected_address.house_number,
@@ -308,10 +361,19 @@ def checkout(request):
                 product.stock -= item.quantity
                 product.save(update_fields=['stock'])
 
+                # Clear Redis cache after stock update
+                cache.delete('customer_products')
+
             # Clear cart
             Cart.objects.filter(
                 customer=request.user
             ).delete()
+
+        messages.success(
+            request,
+            "Your order has been placed successfully! "
+            "Payment method: Cash on Delivery."
+        )
 
         return redirect('my_orders')
 
@@ -336,6 +398,7 @@ def checkout(request):
             'addresses': addresses
         }
     )
+
 
 
 @login_required
@@ -544,17 +607,27 @@ def admin_products(request):
         }
     )
 
+
 @login_required
 def admin_delete_product(request, product_id):
 
     if request.user.role != 'ADMIN':
-        return redirect('login')
+        return HttpResponseForbidden("Admins only.")
 
     product = get_object_or_404(Product, id=product_id)
 
     if request.method == 'POST':
+
         product.delete()
-        messages.success(request, 'Product deleted successfully!')
+
+        # Clear Redis product cache
+        cache.delete('customer_products')
+
+        messages.success(
+            request,
+            'Product deleted successfully!'
+        )
+
         return redirect('admin_products')
 
     return redirect('admin_products')
@@ -573,11 +646,53 @@ def seller_delete_product(request, product_id):
     )
 
     if request.method == 'POST':
+
         product.delete()
+
+        # Clear Redis product cache
+        cache.delete('customer_products')
+
         messages.success(
             request,
             'Product deleted successfully!'
         )
+
         return redirect('seller_my_products')
+
+    return redirect('seller_my_products')
+
+
+@login_required
+def seller_update_stock(request, product_id):
+
+    if request.user.role != 'SELLER':
+        return HttpResponseForbidden("Sellers only.")
+
+    if request.method == 'POST':
+
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            seller=request.user
+        )
+
+        action = request.POST.get('action')
+
+        if action == 'increase':
+            product.stock += 1
+
+        elif action == 'decrease':
+            if product.stock > 0:
+                product.stock -= 1
+
+        product.save(update_fields=['stock'])
+
+        # Clear Redis cache
+        cache.delete('customer_products')
+
+        messages.success(
+            request,
+            'Product stock updated successfully!'
+        )
 
     return redirect('seller_my_products')
