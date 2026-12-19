@@ -29,7 +29,7 @@
     color: #604b3e;
 }
 
-/* Heading and filters */
+/* Heading */
 .section-heading {
     display: flex;
     justify-content: space-between;
@@ -44,24 +44,88 @@
     font-size: 25px;
 }
 
-.filter-area {
+/* Advanced Search and Filters */
+.advanced-filter {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.search-section {
     display: flex;
     gap: 10px;
-    flex-wrap: wrap;
+    margin-bottom: 20px;
 }
 
-.search-box {
-    padding: 10px;
+.search-section input {
+    flex: 1;
+    padding: 13px;
     border: 1px solid #ccc;
     border-radius: 5px;
-    font-size: 14px;
+    font-size: 15px;
+    min-width: 0;
 }
 
-.filter-area select {
-    padding: 10px;
+.search-section button,
+.apply-btn {
+    background: #5a3825;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.filter-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-width: 140px;
+}
+
+.filter-group label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #5a3825;
+}
+
+.filter-group input,
+.filter-group select {
+    padding: 11px;
     border: 1px solid #ccc;
     border-radius: 5px;
     background: white;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.clear-btn {
+    padding: 12px 18px;
+    background: #eee;
+    color: #5a3825;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.apply-btn:hover,
+.search-section button:hover {
+    background: #8b5e43;
+}
+
+.clear-btn:hover {
+    background: #ddd;
 }
 
 /* Product Grid */
@@ -193,6 +257,7 @@
     cursor: not-allowed !important;
 }
 
+/* Empty Results */
 .empty {
     text-align: center;
     padding: 40px;
@@ -201,14 +266,24 @@
     grid-column: 1 / -1;
 }
 
-.hidden {
-    display: none !important;
-}
-
+/* Responsive Design */
 @media(max-width: 600px) {
 
     .banner h1 {
         font-size: 23px;
+    }
+
+    .search-section {
+        flex-direction: column;
+    }
+
+    .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group {
+        width: 100%;
     }
 
     .product-grid {
@@ -255,36 +330,153 @@
     </section>
 
 
-    <!-- Products -->
+    <!-- Products Heading -->
     <div class="section-heading">
 
         <h2>Explore Our Products</h2>
 
-        <div class="filter-area">
-
-            <input
-                type="text"
-                id="searchInput"
-                class="search-box"
-                placeholder="Search products..."
-            >
-
-            <select id="categoryFilter">
-                <option value="">All Categories</option>
-            </select>
-
-        </div>
-
     </div>
 
 
-    <div class="product-grid" id="productGrid">
+    <!-- Advanced Search and Filters -->
+    <form method="GET" class="advanced-filter">
+
+        <!-- Search Bar -->
+        <div class="search-section">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search for products, fashion..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">
+                🔍 Search
+            </button>
+
+        </div>
+
+
+        <!-- Filter Options -->
+        <div class="filter-section">
+
+            <!-- Category -->
+            <div class="filter-group">
+
+                <label>Category</label>
+
+                <select name="category">
+
+                    <option value="">All Categories</option>
+
+                    {% for cat in categories %}
+
+                        <option value="{{ cat }}"
+                            {% if selected_category == cat %}selected{% endif %}>
+
+                            {{ cat|title }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Minimum Price -->
+            <div class="filter-group">
+
+                <label>Minimum Price (₹)</label>
+
+                <input
+                    type="number"
+                    name="min_price"
+                    placeholder="Min price"
+                    min="0"
+                    step="0.01"
+                    value="{{ min_price }}"
+                >
+
+            </div>
+
+
+            <!-- Maximum Price -->
+            <div class="filter-group">
+
+                <label>Maximum Price (₹)</label>
+
+                <input
+                    type="number"
+                    name="max_price"
+                    placeholder="Max price"
+                    min="0"
+                    step="0.01"
+                    value="{{ max_price }}"
+                >
+
+            </div>
+
+
+            <!-- Sorting -->
+            <div class="filter-group">
+
+                <label>Sort By</label>
+
+                <select name="sort">
+
+                    <option value="">Recommended</option>
+
+                    <option value="price_low"
+                        {% if sort_by == 'price_low' %}selected{% endif %}>
+
+                        Price: Low to High
+
+                    </option>
+
+                    <option value="price_high"
+                        {% if sort_by == 'price_high' %}selected{% endif %}>
+
+                        Price: High to Low
+
+                    </option>
+
+                    <option value="newest"
+                        {% if sort_by == 'newest' %}selected{% endif %}>
+
+                        Newest Arrivals
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Apply Filters -->
+            <button type="submit" class="apply-btn">
+                Apply Filters
+            </button>
+
+
+            <!-- Clear Filters -->
+            <a href="{% url 'customer_products' %}" class="clear-btn">
+                Clear Filters
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- Product Grid -->
+    <div class="product-grid">
 
         {% for product in products %}
 
-        <div class="product-card"
-             data-name="{{ product.name|lower }}"
-             data-category="{{ product.category|lower }}">
+        <div class="product-card">
 
             {% if product.image %}
 
@@ -344,6 +536,7 @@
             {% endif %}
 
 
+            <!-- Product Actions -->
             <div class="product-actions">
 
                 {% if product.stock > 0 %}
@@ -386,103 +579,19 @@
         {% empty %}
 
             <div class="empty">
+
                 <h3>No products available.</h3>
-                <p>Please check again later.</p>
+
+                <p>
+                    Try changing your search or filter options.
+                </p>
+
             </div>
 
         {% endfor %}
 
     </div>
 
-
-    <p id="noResults" class="empty hidden">
-        No matching products found.
-    </p>
-
 </main>
-
-
-<script>
-
-// Automatically populate category filter
-
-const cards = document.querySelectorAll('.product-card');
-
-const categoryFilter =
-    document.getElementById('categoryFilter');
-
-const categories = [...new Set(
-    [...cards].map(card => card.dataset.category)
-)].filter(category => category).sort();
-
-
-categories.forEach(category => {
-
-    const option = document.createElement('option');
-
-    option.value = category;
-
-    option.textContent =
-        category.charAt(0).toUpperCase() + category.slice(1);
-
-    categoryFilter.appendChild(option);
-
-});
-
-
-// Search and category filtering
-
-function filterProducts() {
-
-    const search = document
-        .getElementById('searchInput')
-        .value.toLowerCase();
-
-    const category = categoryFilter.value;
-
-    let visibleCount = 0;
-
-    cards.forEach(card => {
-
-        const name = card.dataset.name;
-
-        const productCategory = card.dataset.category;
-
-        const matchesSearch = name.includes(search);
-
-        const matchesCategory =
-            category === '' || productCategory === category;
-
-        if (matchesSearch && matchesCategory) {
-
-            card.classList.remove('hidden');
-
-            visibleCount++;
-
-        } else {
-
-            card.classList.add('hidden');
-
-        }
-
-    });
-
-    document.getElementById('noResults')
-        .classList.toggle('hidden', visibleCount !== 0);
-
-}
-
-
-// Search while typing
-
-document.getElementById('searchInput')
-    .addEventListener('input', filterProducts);
-
-
-// Category filter
-
-categoryFilter.addEventListener('change', filterProducts);
-
-</script>
 
 {% endblock %}

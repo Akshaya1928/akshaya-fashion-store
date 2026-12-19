@@ -107,24 +107,95 @@ def seller_my_products(request):
 
 def customer_products(request):
 
-    # Check whether products are available in Redis cache
-    products = cache.get('customer_products')
+    # Get search and filter values
+    search_query = request.GET.get('q', '').strip()
+    category = request.GET.get('category', '').strip()
+    min_price = request.GET.get('min_price', '').strip()
+    max_price = request.GET.get('max_price', '').strip()
+    sort_by = request.GET.get('sort', '').strip()
 
-    # If cache is empty, fetch products from database
+    # Create a unique cache key for each filter combination
+    cache_data = f"{search_query}|{category}|{min_price}|{max_price}|{sort_by}"
+    cache_key = "customer_products_" + hashlib.md5(
+        cache_data.encode()
+    ).hexdigest()
+
+    # Check Redis cache
+    products = cache.get(cache_key)
+
     if products is None:
 
-        products = list(
-            Product.objects.filter(stock__gt=0)
-        )
+        # Fetch available products
+        product_queryset = Product.objects.filter(stock__gt=0)
 
-        # Store products in Redis for 5 minutes
-        cache.set('customer_products', products, 300)
+        # Search by product name or description
+        if search_query:
+            product_queryset = product_queryset.filter(
+                Q(name__icontains=search_query) |
+                Q(description__icontains=search_query)
+            )
+
+        # Filter by category
+        if category:
+            product_queryset = product_queryset.filter(
+                category__iexact=category
+            )
+
+        # Filter by minimum price
+        if min_price:
+            try:
+                product_queryset = product_queryset.filter(
+                    price__gte=float(min_price)
+                )
+            except ValueError:
+                pass
+
+        # Filter by maximum price
+        if max_price:
+            try:
+                product_queryset = product_queryset.filter(
+                    price__lte=float(max_price)
+                )
+            except ValueError:
+                pass
+
+        # Sorting options
+        if sort_by == 'price_low':
+            product_queryset = product_queryset.order_by('price')
+
+        elif sort_by == 'price_high':
+            product_queryset = product_queryset.order_by('-price')
+
+        elif sort_by == 'newest':
+            product_queryset = product_queryset.order_by('-created_at')
+
+        else:
+            product_queryset = product_queryset.order_by('-created_at')
+
+        products = list(product_queryset)
+
+        # Cache filtered results for 5 minutes
+        cache.set(cache_key, products, 300)
+
+    # Get available categories
+    categories = Product.objects.values_list(
+        'category', flat=True
+    ).distinct()
 
     return render(
         request,
         'products/customer_products.html',
-        {'products': products}
+        {
+            'products': products,
+            'categories': categories,
+            'search_query': search_query,
+            'selected_category': category,
+            'min_price': min_price,
+            'max_price': max_price,
+            'sort_by': sort_by,
+        }
     )
+
 
 @login_required
 def add_to_wishlist(request, product_id):
