@@ -32,7 +32,7 @@ DEBUG = True
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    'akshaya-fashion-store-xrje-muhqosily-akshaya-9fee.vercel.app',
+    '.vercel.app',
 ]
 
 
