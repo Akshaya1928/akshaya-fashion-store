@@ -110,6 +110,11 @@ path(
     views.seller_update_stock,
     name='seller_update_stock'
 ),
+path(
+    'review/add/<int:product_id>/',
+    views.add_review,
+    name='add_review'
+),
 
 path('edit/<int:product_id>/', views.seller_edit_product, name='seller_edit_product'),
 ]

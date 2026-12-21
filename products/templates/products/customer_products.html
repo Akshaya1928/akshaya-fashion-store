@@ -308,8 +308,74 @@
         font-size: 18px;
     }
 }
+/* Product Ratings */
+.product-rating {
+    margin-bottom: 12px;
+    font-size: 14px;
+}
 
+.stars {
+    color: #f5a623;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.rating-number {
+    color: #555;
+    font-weight: bold;
+}
+
+.review-count {
+    color: #777;
+    font-size: 12px;
+}
 </style>
+/* Review Form */
+.review-form {
+    margin-top: 15px;
+    padding: 12px;
+    background: #faf5f1;
+    border-radius: 8px;
+}
+
+.review-form label {
+    display: block;
+    font-weight: bold;
+    color: #5a3825;
+    margin-bottom: 8px;
+}
+
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.review-btn {
+    width: 100%;
+    padding: 10px;
+    background: #5a3825;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.review-btn:hover {
+    background: #8b5e43;
+}
+
+.review-status {
+    color: #16833b;
+    font-size: 13px;
+    margin-top: 12px;
+    font-weight: bold;
+}
 {% endblock %}
 
 
@@ -513,7 +579,85 @@
             <p class="price">
                 ₹{{ product.price }}
             </p>
+            <!-- Product Rating -->
+            <div class="product-rating">
 
+                {% if product.average_rating %}
+
+                    <span class="stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= product.average_rating|floatformat:0|add:"0" %}
+                                ★
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+
+                    <span class="rating-number">
+                        {{ product.average_rating|floatformat:1 }}/5
+                    </span>
+
+                    <span class="review-count">
+                        ({{ product.review_count }} reviews)
+                    </span>
+
+                {% else %}
+
+                    <span class="review-count">
+                        No reviews yet
+                    </span>
+
+                {% endif %}
+
+            </div>
+            <!-- Product Review Form -->
+            {% if user.is_authenticated and user.role == 'CUSTOMER' %}
+
+                {% if product.id in delivered_product_ids %}
+
+                    {% if product.id not in reviewed_product_ids %}
+
+                        <form method="POST"
+                            action="{% url 'add_review' product.id %}"
+                            class="review-form">
+
+                            {% csrf_token %}
+
+                            <label>Rate this product</label>
+
+                            <select name="rating" required>
+                                <option value="">Select Rating</option>
+                                <option value="5">★★★★★ - Excellent</option>
+                                <option value="4">★★★★ - Very Good</option>
+                                <option value="3">★★★ - Good</option>
+                                <option value="2">★★ - Fair</option>
+                                <option value="1">★ - Poor</option>
+                            </select>
+
+                            <textarea
+                                name="comment"
+                                placeholder="Write your review..."
+                                rows="3"
+                            ></textarea>
+
+                            <button type="submit" class="review-btn">
+                                Submit Review
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p class="review-status">
+                            ✓ You have already reviewed this product.
+                        </p>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endif %}
 
             {% if product.stock == 0 %}
 

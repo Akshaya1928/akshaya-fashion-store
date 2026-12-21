@@ -6,14 +6,15 @@ from django.core.cache import cache
 from django.shortcuts import render, redirect ,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, request
 from django.db.models import Prefetch
 from .forms import ProductForm
-from .models import Product,Wishlist,Cart,Order,OrderItem
+from .models import Product,Wishlist,Cart,Order,OrderItem,Review
 from django.db import transaction
 from accounts.models import CustomerAddress
-from django.db.models import Q
+from django.db.models import Q,Avg,Count
 import hashlib
+from django.views.decorators.http import require_POST
 
 @login_required
 def seller_add_product(request):
@@ -105,6 +106,7 @@ def seller_my_products(request):
 
 
 
+
 def customer_products(request):
 
     # Get search and filter values
@@ -114,9 +116,9 @@ def customer_products(request):
     max_price = request.GET.get('max_price', '').strip()
     sort_by = request.GET.get('sort', '').strip()
 
-    # Create a unique cache key for each filter combination
+    # Create a unique cache key
     cache_data = f"{search_query}|{category}|{min_price}|{max_price}|{sort_by}"
-    cache_key = "customer_products_" + hashlib.md5(
+    cache_key = "customer_products_reviews_" + hashlib.md5(
         cache_data.encode()
     ).hexdigest()
 
@@ -125,23 +127,27 @@ def customer_products(request):
 
     if products is None:
 
-        # Fetch available products
-        product_queryset = Product.objects.filter(stock__gt=0)
+        product_queryset = Product.objects.filter(
+            stock__gt=0
+        ).annotate(
+            average_rating=Avg('reviews__rating'),
+            review_count=Count('reviews')
+        )
 
-        # Search by product name or description
+        # Search
         if search_query:
             product_queryset = product_queryset.filter(
                 Q(name__icontains=search_query) |
                 Q(description__icontains=search_query)
             )
 
-        # Filter by category
+        # Category filter
         if category:
             product_queryset = product_queryset.filter(
                 category__iexact=category
             )
 
-        # Filter by minimum price
+        # Minimum price
         if min_price:
             try:
                 product_queryset = product_queryset.filter(
@@ -150,7 +156,7 @@ def customer_products(request):
             except ValueError:
                 pass
 
-        # Filter by maximum price
+        # Maximum price
         if max_price:
             try:
                 product_queryset = product_queryset.filter(
@@ -159,28 +165,44 @@ def customer_products(request):
             except ValueError:
                 pass
 
-        # Sorting options
+        # Sorting
         if sort_by == 'price_low':
             product_queryset = product_queryset.order_by('price')
 
         elif sort_by == 'price_high':
             product_queryset = product_queryset.order_by('-price')
 
-        elif sort_by == 'newest':
-            product_queryset = product_queryset.order_by('-created_at')
-
         else:
             product_queryset = product_queryset.order_by('-created_at')
 
         products = list(product_queryset)
 
-        # Cache filtered results for 5 minutes
+        # Cache for 5 minutes
         cache.set(cache_key, products, 300)
 
     # Get available categories
     categories = Product.objects.values_list(
         'category', flat=True
     ).distinct()
+
+    # Review eligibility
+    delivered_product_ids = set()
+    reviewed_product_ids = set()
+
+    if request.user.is_authenticated and request.user.role == 'CUSTOMER':
+
+        delivered_product_ids = set(
+            OrderItem.objects.filter(
+                order__customer=request.user,
+                order__status='DELIVERED'
+            ).values_list('product_id', flat=True)
+        )
+
+        reviewed_product_ids = set(
+            Review.objects.filter(
+                customer=request.user
+            ).values_list('product_id', flat=True)
+        )
 
     return render(
         request,
@@ -193,6 +215,8 @@ def customer_products(request):
             'min_price': min_price,
             'max_price': max_price,
             'sort_by': sort_by,
+            'delivered_product_ids': delivered_product_ids,
+            'reviewed_product_ids': reviewed_product_ids,
         }
     )
 
@@ -767,3 +791,61 @@ def seller_update_stock(request, product_id):
         )
 
     return redirect('seller_my_products')
+
+
+@login_required
+@require_POST
+def add_review(request, product_id):
+
+    if request.user.role != 'CUSTOMER':
+        return HttpResponseForbidden("Customers only.")
+
+    product = get_object_or_404(Product, id=product_id)
+
+    # Check whether the customer has received this product
+    purchased = OrderItem.objects.filter(
+        order__customer=request.user,
+        order__status='DELIVERED',
+        product=product
+    ).exists()
+
+    if not purchased:
+        messages.error(
+            request,
+            "You can review this product only after it is delivered."
+        )
+        return redirect('customer_products')
+
+    # Get rating and comment from the form
+    rating = request.POST.get('rating')
+    comment = request.POST.get('comment', '').strip()
+
+    # Validate rating
+    if not rating or not rating.isdigit() or not 1 <= int(rating) <= 5:
+        messages.error(request, "Please select a valid rating from 1 to 5.")
+        return redirect('customer_products')
+
+    # Prevent duplicate reviews
+    if Review.objects.filter(
+        customer=request.user,
+        product=product
+    ).exists():
+
+        messages.warning(
+            request,
+            "You have already reviewed this product."
+        )
+
+    else:
+        Review.objects.create(
+            customer=request.user,
+            product=product,
+            rating=int(rating),
+            comment=comment
+        )
+        # Clear customer product cache after a new review
+        cache.clear()
+
+        messages.success(request, "Your review was submitted successfully!")
+
+    return redirect('customer_products')

@@ -168,6 +168,10 @@ DEFAULT_FROM_EMAIL = 'akshayasuresh1905@gmail.com'
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
+# Authentication Settings
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/customer/dashboard/'
+LOGOUT_REDIRECT_URL = '/login/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
